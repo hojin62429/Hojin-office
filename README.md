@@ -2,7 +2,9 @@
 
 이호진 님을 위한 개인 AI 비서실 웹앱입니다. 서버 없이 정적 파일만으로 동작하고, 모든 기록은 이 브라우저(localStorage)에만 저장됩니다.
 
-![오피스 맵](screenshots/01-오피스맵-PC.png)
+## ▶ 바로 열기
+
+**<https://hojin62429.github.io/Hojin-office/>** — 설치·로그인 없이 브라우저에서 바로 실행됩니다. (GitHub Pages, `main` 브랜치 루트 배포)
 
 ## 구성
 
@@ -17,13 +19,13 @@
 ## 파일
 
 ```
-hojin-office/
+Hojin-office/ (GitHub 저장소)
 ├─ index.html            화면 구조
 ├─ styles.css            크림·아이보리·브라운 톤 디자인 (모바일+PC 반응형)
 ├─ app.js                모든 동작 (대화·API 호출·작업·메모·설정)
 ├─ office-map.png        클레이 스타일 3D 아이소메트릭 오피스 맵 (원본 1402×1122)
 ├─ office-map.jpg        같은 이미지의 웹 최적화본 (화면에서 사용, 336KB)
-├─ screenshots/          동작 확인 스크린샷 10장
+├─ .gitignore            screenshots/ 등 배포 제외 항목
 └─ README.md
 ```
 
@@ -37,7 +39,7 @@ hojin-office/
 브라우저에서 Anthropic·Google API를 직접 호출하므로 `file://`로 열면 브라우저가 CORS를 막을 수 있습니다. 아래처럼 http(s) 주소로 열어 주세요.
 
 - 로컬: `cd hojin-office && python3 -m http.server 8000` → <http://localhost:8000>
-- GitHub Pages: 저장소에 `hojin-office` 폴더를 올리고 Settings → Pages → Branch를 `main` / `/hojin-office`로 지정
+- GitHub Pages: 이미 배포되어 있습니다 → <https://hojin62429.github.io/Hojin-office/> (`main` 브랜치 루트, 푸시하면 1분 안에 자동 반영)
 - Vercel: <https://vercel.com/new> 에서 폴더를 끌어다 놓기 (프레임워크 없음 · 정적)
 
 **3) 키 넣기**
@@ -85,4 +87,4 @@ Chromium(Playwright)으로 PC 1280px · 태블릿 768px · 모바일 390px에서
 - 잘못된 키로 실제 API 호출 → `401 invalid x-api-key` 오류 말풍선 + `다시 시도` 버튼 (브라우저 직접 호출·CORS 경로 정상)
 - API 키 없음 → 데모 모드 전환
 
-스크린샷은 `screenshots/` 폴더에 있습니다. (스크린샷 속 작업 카드는 화면 확인용 예시입니다.)
+동작 확인 스크린샷 10장은 저장소에는 올리지 않았습니다(`.gitignore` 처리, 로컬 `screenshots/` 폴더에만 존재). (스크린샷 속 작업 카드는 화면 확인용 예시입니다.)
