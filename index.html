@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FBF5EB" />
+<meta name="description" content="이호진 님을 위한 개인 AI 비서실 — 호동·클로드·제미나이와 함께하는 클레이 오피스." />
+<title>호진 비서실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= header ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">👑</div>
+      <div class="brand-text">
+        <h1>호진 비서실</h1>
+        <p><span class="live-dot" aria-hidden="true"></span>호진님 전용</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="status-badge is-demo" id="apiBadge" data-action="open-settings" title="API 설정 열기">
+        <span aria-hidden="true">⚪</span> 데모 모드
+      </button>
+      <button class="icon-btn" id="settingsBtn" data-action="open-settings" aria-label="API 설정" title="API 설정">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ================= top tabs ================= -->
+  <nav class="tabs" id="tabs" role="tablist" aria-label="비서실 탭">
+    <button class="tab" role="tab" aria-selected="true" data-action="tab" data-tab="map" aria-controls="view-map">
+      <span class="tab-ico" aria-hidden="true">🗺️</span><span>오피스 맵</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="room" aria-controls="view-room">
+      <span class="tab-ico" aria-hidden="true">💬</span><span>회의실</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="tasks" aria-controls="view-tasks">
+      <span class="tab-ico" aria-hidden="true">📋</span><span>작업실</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="status" aria-controls="view-status">
+      <span class="tab-ico" aria-hidden="true">📊</span><span>비서현황</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="memo" aria-controls="view-memo">
+      <span class="tab-ico" aria-hidden="true">📝</span><span>메모</span>
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ================= office map ================= -->
+    <section class="view is-active" id="view-map" data-view="map" role="tabpanel" aria-label="오피스 맵">
+      <div class="hero card">
+        <span class="hero-badge">👑 호진 비서실 본부</span>
+        <h2 id="heroTitle">호진님, 비서 3명이 대기 중이에요</h2>
+        <p class="hero-sub">방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
+        <div class="hero-chips" id="heroChips"></div>
+      </div>
+
+      <div class="map-card card">
+        <div class="map-stage" id="mapStage">
+          <img class="map-img" id="mapImg" src="office-map.jpg" alt="따뜻한 우드톤 3D 클레이 오피스 맵 — 대회의실, 지휘실, 라운지" onerror="this.onerror=null;this.src='office-map.png'" />
+          <div id="mapPins"></div>
+        </div>
+        <div class="map-legend">
+          <span class="legend-dot" aria-hidden="true"></span>
+          <span>핀을 누르면 그 방으로 이동합니다 · 지금 일하고 있는 비서는 초록 점으로 표시돼요</span>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h3>방 미리보기</h3>
+        <span class="muted" id="roomSummary">3개 방 · ON 3명</span>
+      </div>
+      <div class="room-cards" id="mapRoomCards"></div>
+    </section>
+
+    <!-- ================= meeting rooms ================= -->
+    <section class="view" id="view-room" data-view="room" role="tabpanel" aria-label="회의실">
+      <div class="room-tabs" id="roomTabs" role="tablist" aria-label="회의실 선택">
+        <button class="room-tab" role="tab" aria-selected="true" data-action="room" data-room="command">🎯 지휘실</button>
+        <button class="room-tab" role="tab" aria-selected="false" data-action="room" data-room="meeting">🏛️ 대회의실</button>
+        <button class="room-tab" role="tab" aria-selected="false" data-action="room" data-room="lounge">☕ 라운지</button>
+      </div>
+
+      <div class="chat card">
+        <div class="chat-head">
+          <div class="chat-head-left">
+            <div class="chat-room-emoji" id="chatRoomEmoji" aria-hidden="true">🎯</div>
+            <div>
+              <strong id="chatRoomName">지휘실</strong>
+              <span class="chat-room-meta" id="chatRoomMeta">ON 3명</span>
+            </div>
+          </div>
+          <button class="btn-mini" data-action="clear-room" id="chatClearBtn">대화 비우기</button>
+        </div>
+
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+        <div class="composer">
+          <div class="mention-row" id="mentionChips" aria-label="멘션 칩"></div>
+          <div class="composer-box">
+            <textarea id="msgInput" rows="1" enterkeyhint="send"
+              placeholder="호진님의 지시를 입력하세요"
+              aria-label="메시지 입력"></textarea>
+            <button class="send-btn" id="sendBtn" data-action="send" aria-label="전송" title="전송">➤</button>
+          </div>
+          <div class="composer-meta">
+            <span id="composerHint">Enter 전송 · Shift+Enter 줄바꿈</span>
+            <span id="modeHint"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= tasks ================= -->
+    <section class="view" id="view-tasks" data-view="tasks" role="tabpanel" aria-label="작업실">
+      <div class="view-head">
+        <h2>📋 작업실</h2>
+        <button class="btn-primary" data-action="toggle-task-form">＋ 새 작업 지시</button>
+      </div>
+
+      <form class="task-form card" id="taskForm" hidden>
+        <input type="text" id="taskTitle" maxlength="120" placeholder="작업 제목 — 예) 12월 연태 여행 일정표 정리" required />
+        <textarea id="taskDetail" rows="2" maxlength="600" placeholder="상세 내용 (선택)"></textarea>
+        <div class="row">
+          <select id="taskAssignee" aria-label="담당 비서"></select>
+          <select id="taskStatus" aria-label="시작 상태">
+            <option value="waiting">대기</option>
+            <option value="doing">진행중</option>
+            <option value="done">완료</option>
+          </select>
+          <button class="btn-primary" type="submit">작업 추가</button>
+          <button class="btn-ghost" type="button" data-action="toggle-task-form">취소</button>
+        </div>
+      </form>
+
+      <div class="filter-row" id="taskFilters" role="group" aria-label="담당 필터"></div>
+      <div class="board" id="taskBoard"></div>
+    </section>
+
+    <!-- ================= status ================= -->
+    <section class="view" id="view-status" data-view="status" role="tabpanel" aria-label="비서현황">
+      <div class="view-head">
+        <h2>📊 비서현황</h2>
+        <span class="muted" id="statusTimestamp"></span>
+      </div>
+      <div class="stat-strip" id="statStrip"></div>
+      <div class="status-grid" id="statusGrid"></div>
+      <div class="card week-card">
+        <h3>최근 7일 대화량</h3>
+        <div class="week-chart" id="weekChart"></div>
+      </div>
+    </section>
+
+    <!-- ================= memo ================= -->
+    <section class="view" id="view-memo" data-view="memo" role="tabpanel" aria-label="메모">
+      <div class="view-head">
+        <h2>📝 메모</h2>
+        <span class="muted" id="memoCount"></span>
+      </div>
+      <div class="memo-form card">
+        <textarea id="memoInput" rows="3" maxlength="4000" placeholder="호진님의 메모… (회의실 답변의 📝 버튼으로도 바로 저장할 수 있어요)"></textarea>
+        <div class="row">
+          <button class="btn-primary" data-action="add-memo">메모 저장</button>
+          <button class="btn-ghost" data-action="clear-memo-input">입력 지우기</button>
+        </div>
+      </div>
+      <div class="memo-list" id="memoList"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= settings modal ================= -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">⚙️ 비서실 설정</h2>
+      <button class="icon-btn" data-action="close-settings" aria-label="설정 닫기">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <section class="set-section">
+        <h3>🔑 API 키</h3>
+        <p class="hint">키를 넣으면 회의실 대화가 실제 Claude·Gemini 모델로 이어집니다. 비어 있으면 데모 모드로 동작합니다.</p>
+
+        <label class="field">
+          <span>Anthropic API Key <em>(Claude)</em></span>
+          <input type="password" id="keyAnthropic" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-..." />
+        </label>
+
+        <label class="field">
+          <span>Google AI Studio API Key <em>(Gemini)</em></span>
+          <input type="password" id="keyGemini" autocomplete="off" spellcheck="false" placeholder="AIza..." />
+        </label>
+
+        <div class="row">
+          <button class="btn-soft" data-action="test-keys">연결 테스트</button>
+          <button class="btn-soft" data-action="fetch-models">🔄 모델 목록 불러오기</button>
+        </div>
+
+        <div class="test-result" id="testResult" hidden></div>
+
+        <p class="hint small">🔒 키는 이 브라우저의 localStorage에만 저장되고, 요청은 브라우저에서 Anthropic·Google API로만 직접 나갑니다. 서버도, 외부 전송도 없습니다. 공용 PC에서는 사용 후 키를 지워 주세요.</p>
+      </section>
+
+      <section class="set-section">
+        <h3>👥 비서 3명</h3>
+        <p class="hint">이름·역할·모델·시스템 프롬프트를 바꾸면 회의실과 작업실에 바로 반영됩니다.</p>
+        <div id="secSettings"></div>
+      </section>
+
+      <section class="set-section">
+        <h3>📦 데이터</h3>
+        <div class="row">
+          <button class="btn-soft" data-action="clear-all-chats">회의실 대화 초기화</button>
+          <button class="btn-soft" data-action="clear-keys">저장된 API 키 삭제</button>
+          <button class="btn-danger" data-action="reset-all">모든 데이터 초기화</button>
+        </div>
+        <p class="hint small">대화·작업·메모는 이 브라우저에만 저장됩니다.</p>
+      </section>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn-ghost" data-action="close-settings">닫기</button>
+      <button class="btn-primary" data-action="save-settings">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
+
+<noscript>
+  <div style="max-width:640px;margin:40px auto;padding:24px;border-radius:20px;background:#FFFDF8;border:1px solid #EADCC8;font-family:sans-serif">
+    호진 비서실은 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.
+  </div>
+</noscript>
+
+<script src="app.js"></script>
+</body>
+</html>
